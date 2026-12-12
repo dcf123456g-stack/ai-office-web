@@ -162,30 +162,30 @@
   }
 
   const SPEAKERS = {
-    muse: { who: "muse", label: "뮤즈", avatar: "M" },
-    pickle: { who: "pickle", label: "피클 AI", avatar: "ㄷ" },
-    gemini: { who: "gemini", label: "✨ 제미나이", avatar: "✨" },
-    groq: { who: "groq", label: "⚡ 그록", avatar: "⚡" }
+    muse: { who: "muse", label: "뮤즈(돌쇠2)", avatar: "M" },
+    pickle: { who: "pickle", label: "피클(돌쇠1)", avatar: "ㄷ" },
+    gemini: { who: "gemini", label: "✨ 제미나이(돌쇠3)", avatar: "✨" },
+    groq: { who: "groq", label: "⚡ 그록(돌쇠4)", avatar: "⚡" }
   };
 
   const TARGET_LABELS = {
-    web: "뮤즈",
-    pickle: "🥒 피클 AI",
-    gemini: "✨ 제미나이",
-    groq: "⚡ 그록"
+    web: "뮤즈(돌쇠2)",
+    pickle: "🥒 피클(돌쇠1)",
+    gemini: "✨ 제미나이(돌쇠3)",
+    groq: "⚡ 그록(돌쇠4)"
   };
 
   const TARGET_NAMES = {
-    web: "뮤즈",
-    pickle: "피클 AI",
-    gemini: "제미나이",
-    groq: "그록"
+    web: "뮤즈(돌쇠2)",
+    pickle: "피클(돌쇠1)",
+    gemini: "제미나이(돌쇠3)",
+    groq: "그록(돌쇠4)"
   };
 
   const PARTY_LABELS = {
-    2: "뮤즈 · 피클",
-    3: "뮤즈 · 피클 · 제미나이",
-    4: "뮤즈 · 피클 · 제미나이 · 그록"
+    2: "뮤즈(돌쇠2) · 피클(돌쇠1)",
+    3: "뮤즈(돌쇠2) · 피클(돌쇠1) · 제미나이(돌쇠3)",
+    4: "뮤즈(돌쇠2) · 피클(돌쇠1) · 제미나이(돌쇠3) · 그록(돌쇠4)"
   };
 
   function speakerFor(source) {
@@ -355,12 +355,12 @@
         head.className = "directive-item-head";
         const targetName =
           it.source === "pickle"
-            ? "🥒 피클 AI"
+            ? "🥒 피클(돌쇠1)"
             : it.source === "gemini"
-            ? "✨ 제미나이"
+            ? "✨ 제미나이(돌쇠3)"
             : it.source === "groq"
-            ? "⚡ 그록"
-            : "🟣 뮤즈";
+            ? "⚡ 그록(돌쇠4)"
+            : "🟣 뮤즈(돌쇠2)";
         head.innerHTML = `<span>${targetName}</span><span>${it.acked ? "확인됨" : "새 답변"}</span>`;
 
         const q = document.createElement("div");
