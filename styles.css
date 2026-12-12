@@ -12,6 +12,9 @@
   --muse-accent: #6d28d9;
   --gemini-bg: #e0f2fe;
   --gemini-accent: #0284c7;
+  --groq-bg: #fff7ed;
+  --groq-accent: #c2410c;
+  --groq-border: #fed7aa;
   --primary: #2563eb;
 }
 
@@ -262,6 +265,11 @@ html, body {
   color: var(--gemini-accent);
 }
 
+.avatar.groq {
+  background: #ffedd5;
+  color: var(--groq-accent);
+}
+
 .msg-col {
   display: flex;
   flex-direction: column;
@@ -330,6 +338,13 @@ html, body {
   border: 1px solid #bae6fd;
 }
 
+.bubble.groq {
+  background: var(--groq-bg);
+  color: #7c2d12;
+  border-top-left-radius: 4px;
+  border: 1px solid var(--groq-border);
+}
+
 .relay-badge-row {
   display: flex;
   justify-content: center;
@@ -348,6 +363,11 @@ html, body {
 .relay-badge.gemini {
   color: #075985;
   background: var(--gemini-bg);
+}
+
+.relay-badge.groq {
+  color: #9a3412;
+  background: #ffedd5;
 }
 
 /* Composer */
@@ -416,6 +436,11 @@ html, body {
 .gemini-pill.active {
   background: #0ea5e9;
   border-color: #0ea5e9;
+}
+
+.groq-pill.active {
+  background: #ea580c;
+  border-color: #ea580c;
 }
 
 .mode-guide {

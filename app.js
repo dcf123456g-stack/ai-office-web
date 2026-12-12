@@ -90,27 +90,49 @@
   }
 
   function getSingleTarget() {
-    return sessionStorage.getItem(TARGET_KEY) === "gemini" ? "gemini" : "web";
+    const stored = sessionStorage.getItem(TARGET_KEY) || "web";
+    return ["web", "gemini", "groq"].includes(stored) ? stored : "web";
   }
 
   function getParty() {
-    return sessionStorage.getItem(PARTY_KEY) === "2" ? 2 : 3;
+    const parsed = parseInt(sessionStorage.getItem(PARTY_KEY) || "3", 10);
+    return [2, 3, 4].includes(parsed) ? parsed : 3;
   }
 
   const SPEAKERS = {
     muse: { who: "muse", label: "메타 뮤즈", avatar: "M" },
     pickle: { who: "pickle", label: "피클 AI", avatar: "ㄷ" },
-    gemini: { who: "gemini", label: "✨ 제미나이", avatar: "✨" }
+    gemini: { who: "gemini", label: "✨ 제미나이", avatar: "✨" },
+    groq: { who: "groq", label: "⚡ 그록", avatar: "⚡" }
+  };
+
+  const TARGET_LABELS = {
+    web: "메타 뮤즈",
+    gemini: "✨ 제미나이",
+    groq: "⚡ 그록"
+  };
+
+  const PARTY_LABELS = {
+    2: "메타 뮤즈 · 피클",
+    3: "메타 뮤즈 · 피클 · 제미나이",
+    4: "메타 뮤즈 · 피클 · 제미나이 · 그록"
   };
 
   function speakerFor(source) {
     if (source === "pickle") return SPEAKERS.pickle;
     if (source === "gemini") return SPEAKERS.gemini;
+    if (source === "groq") return SPEAKERS.groq;
     return SPEAKERS.muse;
   }
 
   function meetingParticipants(party) {
-    return party === 3 ? ["agent-room", "pickle", "gemini"] : ["agent-room", "pickle"];
+    if (party === 4) return ["agent-room", "pickle", "gemini", "groq"];
+    if (party === 3) return ["agent-room", "pickle", "gemini"];
+    return ["agent-room", "pickle"];
+  }
+
+  function isServerAgent(source) {
+    return source === "gemini" || source === "groq";
   }
 
   function applyModeUI() {
@@ -129,7 +151,7 @@
       turnPills.querySelectorAll(".turn-pill").forEach((btn) => {
         btn.classList.toggle("active", parseInt(btn.dataset.turns, 10) === turns);
       });
-      const partyLabel = party === 3 ? "메타 뮤즈 · 피클 · 제미나이" : "메타 뮤즈 · 피클";
+      const partyLabel = PARTY_LABELS[party] || PARTY_LABELS[3];
       modeGuide.textContent = `자동 회의 모드: ${partyLabel}가 ${turns}턴 동안 이어서 논의해요.`;
       roomInput.placeholder = `자동 회의 주제 입력 (${party}인 ${turns}턴 진행)...`;
     } else {
@@ -142,9 +164,12 @@
       targetPills.querySelectorAll(".turn-pill").forEach((btn) => {
         btn.classList.toggle("active", btn.dataset.target === target);
       });
-      const targetLabel = target === "gemini" ? "✨ 제미나이" : "메타 뮤즈";
+      const targetLabel = TARGET_LABELS[target] || TARGET_LABELS.web;
       modeGuide.textContent = `1회 질문 모드: ${targetLabel}에게 바로 1회 답변을 받아요.`;
-      roomInput.placeholder = target === "gemini" ? "제미나이에게 1회 질문 보내기..." : "메타 뮤즈에게 1회 질문 보내기...";
+      roomInput.placeholder =
+        target === "web"
+          ? "메타 뮤즈에게 1회 질문 보내기..."
+          : `${target === "groq" ? "그록" : "제미나이"}에게 1회 질문 보내기...`;
     }
   }
 
@@ -204,7 +229,7 @@
         const badgeRow = document.createElement("div");
         badgeRow.className = "relay-badge-row";
         const badge = document.createElement("span");
-        badge.className = `relay-badge${it.source === "gemini" ? " gemini" : ""}`;
+        badge.className = `relay-badge${it.source === "gemini" ? " gemini" : it.source === "groq" ? " groq" : ""}`;
         badge.textContent = `🤝 회의 ${it.turn_index}/${it.max_turns} · ${targetLabel}에게 전달 중`;
         badgeRow.appendChild(badge);
         chatFeed.appendChild(badgeRow);
@@ -260,7 +285,14 @@
         card.className = "directive-item";
         const head = document.createElement("div");
         head.className = "directive-item-head";
-        const targetName = it.source === "pickle" ? "🥒 피클 AI" : it.source === "gemini" ? "✨ 제미나이" : "🟣 메타 뮤즈";
+        const targetName =
+          it.source === "pickle"
+            ? "🥒 피클 AI"
+            : it.source === "gemini"
+            ? "✨ 제미나이"
+            : it.source === "groq"
+            ? "⚡ 그록"
+            : "🟣 메타 뮤즈";
         head.innerHTML = `<span>${targetName}</span><span>${it.acked ? "확인됨" : "새 답변"}</span>`;
 
         const q = document.createElement("div");
@@ -405,7 +437,7 @@
     roomInput.value = "";
     const originalLabel = roomSendBtn.textContent;
     roomSendBtn.disabled = true;
-    if (mode !== "meeting" && payload.source === "gemini") {
+    if (mode !== "meeting" && isServerAgent(payload.source)) {
       roomSendBtn.textContent = "응답 중...";
     }
     try {

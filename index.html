@@ -13,7 +13,7 @@
     <div class="auth-card">
       <div class="auth-logo">🏛️</div>
       <h1>AI 비서실</h1>
-      <p class="auth-desc">허용된 Google 계정으로 로그인하면<br />메타 뮤즈 · 피클 · 제미나이 AI와 함께 작업할 수 있어요.</p>
+      <p class="auth-desc">허용된 Google 계정으로 로그인하면<br />메타 뮤즈 · 피클 · 제미나이 · 그록 AI와 함께 작업할 수 있어요.</p>
       <div id="google-signin-btn" class="google-btn-wrap"></div>
       <p id="auth-error" class="auth-error hidden"></p>
     </div>
@@ -58,10 +58,12 @@
           <div id="target-pills" class="turn-pills" role="group" aria-label="1회 질문 대상">
             <button type="button" class="turn-pill active" data-target="web">🟣 메타 뮤즈</button>
             <button type="button" class="turn-pill gemini-pill" data-target="gemini">✨ 제미나이</button>
+            <button type="button" class="turn-pill groq-pill" data-target="groq">⚡ 그록</button>
           </div>
           <div id="party-pills" class="turn-pills hidden" role="group" aria-label="회의 참가자">
             <button type="button" class="turn-pill" data-party="2">2인(뮤즈·피클)</button>
-            <button type="button" class="turn-pill active" data-party="3">3인(뮤즈·피클·제미나이)</button>
+            <button type="button" class="turn-pill active" data-party="3">3인(+제미나이)</button>
+            <button type="button" class="turn-pill groq-pill" data-party="4">4인(+제미나이·그록)</button>
           </div>
           <div id="turn-pills" class="turn-pills hidden">
             <button type="button" class="turn-pill active" data-turns="4">4턴</button>
@@ -97,6 +99,10 @@
             <label class="target-option gemini-option">
               <input type="radio" name="target" value="gemini" />
               <span>✨ 제미나이</span>
+            </label>
+            <label class="target-option groq-option">
+              <input type="radio" name="target" value="groq" />
+              <span>⚡ 그록</span>
             </label>
           </div>
           <div class="input-row">
