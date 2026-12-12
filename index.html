@@ -13,7 +13,7 @@
     <div class="auth-card">
       <div class="auth-logo">🏛️</div>
       <h1>AI 비서실</h1>
-      <p class="auth-desc">허용된 Google 계정으로 로그인하면<br />메타 뮤즈 · 피클 · 제미나이 · 그록 AI와 함께 작업할 수 있어요.</p>
+      <p class="auth-desc">허용된 Google 계정으로 로그인하면<br />뮤즈 · 피클 · 제미나이 · 그록 AI와 함께 작업할 수 있어요.</p>
       <div id="google-signin-btn" class="google-btn-wrap"></div>
       <p id="auth-error" class="auth-error hidden"></p>
     </div>
@@ -56,14 +56,15 @@
             <button type="button" id="mode-meeting-btn" class="toggle-pill">🤝 자동 회의</button>
           </div>
           <div id="target-pills" class="turn-pills" role="group" aria-label="1회 질문 대상">
-            <button type="button" class="turn-pill active" data-target="web">🟣 메타 뮤즈</button>
+            <button type="button" class="turn-pill active" data-target="web">🟣 뮤즈</button>
+            <button type="button" class="turn-pill pickle-pill" data-target="pickle">🥒 피클 AI</button>
             <button type="button" class="turn-pill gemini-pill" data-target="gemini">✨ 제미나이</button>
             <button type="button" class="turn-pill groq-pill" data-target="groq">⚡ 그록</button>
           </div>
           <div id="party-pills" class="turn-pills hidden" role="group" aria-label="회의 참가자">
             <button type="button" class="turn-pill" data-party="2">2인(뮤즈·피클)</button>
-            <button type="button" class="turn-pill active" data-party="3">3인(+제미나이)</button>
-            <button type="button" class="turn-pill groq-pill" data-party="4">4인(+제미나이·그록)</button>
+            <button type="button" class="turn-pill" data-party="3">3인(+제미나이)</button>
+            <button type="button" class="turn-pill groq-pill active" data-party="4">4인(+제미나이·그록)</button>
           </div>
           <div id="turn-pills" class="turn-pills hidden">
             <button type="button" class="turn-pill active" data-turns="4">4턴</button>
@@ -73,7 +74,7 @@
         </div>
         <p id="mode-guide" class="mode-guide">1회 질문 모드: 에이전트에게 바로 1회 답변을 받아요.</p>
         <div class="input-row">
-          <textarea id="room-input" rows="2" placeholder="메타 뮤즈에게 1회 질문 보내기..."></textarea>
+          <textarea id="room-input" rows="2" placeholder="뮤즈에게 1회 질문 보내기..."></textarea>
           <button id="room-send-btn" type="submit" class="send-btn">전송</button>
         </div>
       </form>
@@ -90,7 +91,7 @@
           <div class="target-select">
             <label class="target-option">
               <input type="radio" name="target" value="web" checked />
-              <span>🟣 메타 뮤즈</span>
+              <span>🟣 뮤즈</span>
             </label>
             <label class="target-option">
               <input type="radio" name="target" value="pickle" />

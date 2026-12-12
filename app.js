@@ -38,13 +38,75 @@
   let hiddenItemIds = new Set();
   let lastFeedItems = [];
 
+  // Login session is kept in localStorage so closing Safari tabs (or the home-screen
+  // app) and reopening it later stays signed in. Values left in sessionStorage by the
+  // older build are migrated on first read and then removed.
+  function readSessionValue(key) {
+    let stored = "";
+    try {
+      stored = localStorage.getItem(key) || "";
+    } catch (_) {
+      stored = "";
+    }
+    if (stored) return stored;
+
+    let legacy = "";
+    try {
+      legacy = sessionStorage.getItem(key) || "";
+    } catch (_) {
+      legacy = "";
+    }
+    if (legacy) {
+      writeSessionValue(key, legacy);
+      try {
+        sessionStorage.removeItem(key);
+      } catch (_) {
+        // ignore storage errors (private mode, quota)
+      }
+    }
+    return legacy;
+  }
+
+  function writeSessionValue(key, value) {
+    try {
+      localStorage.setItem(key, value);
+    } catch (_) {
+      // ignore storage errors so the app still works without persistence
+    }
+  }
+
+  function clearSessionValues() {
+    [TOKEN_KEY, EMAIL_KEY].forEach((key) => {
+      try {
+        localStorage.removeItem(key);
+      } catch (_) {
+        // ignore
+      }
+      try {
+        sessionStorage.removeItem(key);
+      } catch (_) {
+        // ignore
+      }
+    });
+  }
+
+  function saveSession(token, email) {
+    writeSessionValue(TOKEN_KEY, token || "");
+    writeSessionValue(EMAIL_KEY, email || "");
+    try {
+      sessionStorage.removeItem(TOKEN_KEY);
+      sessionStorage.removeItem(EMAIL_KEY);
+    } catch (_) {
+      // ignore
+    }
+  }
+
   function getToken() {
-    return sessionStorage.getItem(TOKEN_KEY) || "";
+    return readSessionValue(TOKEN_KEY) || "";
   }
 
   function logout(reason) {
-    sessionStorage.removeItem(TOKEN_KEY);
-    sessionStorage.removeItem(EMAIL_KEY);
+    clearSessionValues();
     if (roomTimer) clearInterval(roomTimer);
     if (directiveTimer) clearInterval(directiveTimer);
     roomTimer = null;
@@ -91,31 +153,39 @@
 
   function getSingleTarget() {
     const stored = sessionStorage.getItem(TARGET_KEY) || "web";
-    return ["web", "gemini", "groq"].includes(stored) ? stored : "web";
+    return ["web", "pickle", "gemini", "groq"].includes(stored) ? stored : "web";
   }
 
   function getParty() {
-    const parsed = parseInt(sessionStorage.getItem(PARTY_KEY) || "3", 10);
-    return [2, 3, 4].includes(parsed) ? parsed : 3;
+    const parsed = parseInt(sessionStorage.getItem(PARTY_KEY) || "4", 10);
+    return [2, 3, 4].includes(parsed) ? parsed : 4;
   }
 
   const SPEAKERS = {
-    muse: { who: "muse", label: "메타 뮤즈", avatar: "M" },
+    muse: { who: "muse", label: "뮤즈", avatar: "M" },
     pickle: { who: "pickle", label: "피클 AI", avatar: "ㄷ" },
     gemini: { who: "gemini", label: "✨ 제미나이", avatar: "✨" },
     groq: { who: "groq", label: "⚡ 그록", avatar: "⚡" }
   };
 
   const TARGET_LABELS = {
-    web: "메타 뮤즈",
+    web: "뮤즈",
+    pickle: "🥒 피클 AI",
     gemini: "✨ 제미나이",
     groq: "⚡ 그록"
   };
 
+  const TARGET_NAMES = {
+    web: "뮤즈",
+    pickle: "피클 AI",
+    gemini: "제미나이",
+    groq: "그록"
+  };
+
   const PARTY_LABELS = {
-    2: "메타 뮤즈 · 피클",
-    3: "메타 뮤즈 · 피클 · 제미나이",
-    4: "메타 뮤즈 · 피클 · 제미나이 · 그록"
+    2: "뮤즈 · 피클",
+    3: "뮤즈 · 피클 · 제미나이",
+    4: "뮤즈 · 피클 · 제미나이 · 그록"
   };
 
   function speakerFor(source) {
@@ -165,11 +235,9 @@
         btn.classList.toggle("active", btn.dataset.target === target);
       });
       const targetLabel = TARGET_LABELS[target] || TARGET_LABELS.web;
+      const targetName = TARGET_NAMES[target] || TARGET_NAMES.web;
       modeGuide.textContent = `1회 질문 모드: ${targetLabel}에게 바로 1회 답변을 받아요.`;
-      roomInput.placeholder =
-        target === "web"
-          ? "메타 뮤즈에게 1회 질문 보내기..."
-          : `${target === "groq" ? "그록" : "제미나이"}에게 1회 질문 보내기...`;
+      roomInput.placeholder = `${targetName}에게 1회 질문 보내기...`;
     }
   }
 
@@ -292,7 +360,7 @@
             ? "✨ 제미나이"
             : it.source === "groq"
             ? "⚡ 그록"
-            : "🟣 메타 뮤즈";
+            : "🟣 뮤즈";
         head.innerHTML = `<span>${targetName}</span><span>${it.acked ? "확인됨" : "새 답변"}</span>`;
 
         const q = document.createElement("div");
@@ -323,7 +391,7 @@
   function enterApp() {
     authGate.classList.add("hidden");
     appShell.classList.remove("hidden");
-    userEmailEl.textContent = sessionStorage.getItem(EMAIL_KEY) || "";
+    userEmailEl.textContent = readSessionValue(EMAIL_KEY) || "";
     applyModeUI();
     syncRoom();
     syncDirectives();
@@ -345,8 +413,7 @@
             if (!r.ok) throw new Error(await r.text());
             return r.json();
           });
-          sessionStorage.setItem(TOKEN_KEY, data.token);
-          sessionStorage.setItem(EMAIL_KEY, data.email || "");
+          saveSession(data.token, data.email || "");
           authError.classList.add("hidden");
           enterApp();
         } catch (err) {

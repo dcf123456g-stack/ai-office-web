@@ -438,6 +438,11 @@ html, body {
   border-color: #0ea5e9;
 }
 
+.pickle-pill.active {
+  background: var(--pickle-accent);
+  border-color: var(--pickle-accent);
+}
+
 .groq-pill.active {
   background: #ea580c;
   border-color: #ea580c;
