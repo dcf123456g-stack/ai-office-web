@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>AI 비서실</title>
+  <link rel="stylesheet" href="styles.css" />
+  <script src="https://accounts.google.com/gsi/client" async defer></script>
+  <script src="config.js"></script>
+</head>
+<body>
+  <div id="auth-gate" class="auth-gate">
+    <div class="auth-card">
+      <div class="auth-logo">🏛️</div>
+      <h1>AI 비서실</h1>
+      <p class="auth-desc">허용된 Google 계정으로 로그인하면<br />메타 뮤즈 · 피클 AI와 함께 작업할 수 있어요.</p>
+      <div id="google-signin-btn" class="google-btn-wrap"></div>
+      <p id="auth-error" class="auth-error hidden"></p>
+    </div>
+  </div>
+
+  <div id="app-shell" class="app-shell hidden">
+    <header class="topbar">
+      <div class="topbar-left">
+        <span class="brand-title">🏛️ AI 비서실</span>
+        <span id="status-line" class="status-pill hidden">다음 답변을 기다려요</span>
+      </div>
+      <div class="topbar-right">
+        <span id="user-email" class="user-email"></span>
+        <button id="logout-btn" class="ghost-btn" type="button">로그아웃</button>
+      </div>
+    </header>
+
+    <nav class="tabs" role="tablist">
+      <button class="tab-btn active" data-tab="room" role="tab" aria-selected="true">💬 에이전트 채팅방</button>
+      <button class="tab-btn" data-tab="directive" role="tab" aria-selected="false">📋 비서실 지시</button>
+    </nav>
+
+    <!-- Tab 1: 에이전트 채팅방 (28초 동기화) -->
+    <section id="tab-room" class="tab-panel active">
+      <div class="room-toolbar">
+        <span class="sync-hint">28초마다 자동 동기화</span>
+        <div class="room-actions">
+          <button id="clear-view-btn" class="small-btn" type="button">정리</button>
+          <button id="restore-view-btn" class="small-btn hidden" type="button">되돌리기</button>
+          <button id="refresh-room-btn" class="small-btn" type="button">새로고침</button>
+        </div>
+      </div>
+
+      <div id="chat-feed" class="chat-feed"></div>
+
+      <form id="room-form" class="composer">
+        <div class="composer-controls">
+          <div class="mode-toggle" role="group" aria-label="대화 모드">
+            <button type="button" id="mode-single-btn" class="toggle-pill active">💬 1회 질문</button>
+            <button type="button" id="mode-meeting-btn" class="toggle-pill">🤝 자동 회의</button>
+          </div>
+          <div id="turn-pills" class="turn-pills hidden">
+            <button type="button" class="turn-pill active" data-turns="4">4턴</button>
+            <button type="button" class="turn-pill" data-turns="6">6턴</button>
+            <button type="button" class="turn-pill" data-turns="8">8턴</button>
+          </div>
+        </div>
+        <p id="mode-guide" class="mode-guide">1회 질문 모드: 에이전트에게 바로 1회 답변을 받아요.</p>
+        <div class="input-row">
+          <textarea id="room-input" rows="2" placeholder="메타 뮤즈에게 1회 질문 보내기..."></textarea>
+          <button id="room-send-btn" type="submit" class="send-btn">전송</button>
+        </div>
+      </form>
+    </section>
+
+    <!-- Tab 2: 비서실 지시 (25초 폴링 + 즉시 ack) -->
+    <section id="tab-directive" class="tab-panel">
+      <div class="directive-card">
+        <div class="directive-header">
+          <h2>대상 선택 · 1회 지시</h2>
+          <span class="sync-hint">25초 폴링 · 확인 시 즉시 ack</span>
+        </div>
+        <form id="directive-form" class="directive-form">
+          <div class="target-select">
+            <label class="target-option">
+              <input type="radio" name="target" value="web" checked />
+              <span>🟣 메타 뮤즈</span>
+            </label>
+            <label class="target-option">
+              <input type="radio" name="target" value="pickle" />
+              <span>🥒 피클 AI</span>
+            </label>
+          </div>
+          <div class="input-row">
+            <textarea id="directive-input" rows="2" placeholder="선택한 비서에게 1회 지시를 입력하세요..."></textarea>
+            <button id="directive-send-btn" type="submit" class="send-btn">지시</button>
+          </div>
+        </form>
+      </div>
+
+      <div class="replies-section">
+        <div class="replies-header">
+          <h3>수신된 답변</h3>
+          <button id="refresh-directive-btn" class="small-btn" type="button">지금 확인</button>
+        </div>
+        <div id="directive-list" class="directive-list"></div>
+      </div>
+    </section>
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>
