@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <title>AI 비서실</title>
-  <link rel="stylesheet" href="styles.css" />
+  <link rel="stylesheet" href="styles.css?v=20261212-3" />
   <script src="https://accounts.google.com/gsi/client" async defer></script>
   <script src="config.js"></script>
 </head>
@@ -13,7 +13,7 @@
     <div class="auth-card">
       <div class="auth-logo">🏛️</div>
       <h1>AI 비서실</h1>
-      <p class="auth-desc">허용된 Google 계정으로 로그인하면<br />뮤즈(돌쇠2) · 피클(돌쇠1) · 제미나이(돌쇠3) · 그록(돌쇠4) AI와 함께 작업할 수 있어요.</p>
+      <p class="auth-desc">허용된 Google 계정으로 로그인하면<br />피클(돌쇠1) · 뮤즈(돌쇠2) · 제미나이(돌쇠3) · 그록(돌쇠4) AI와 함께 작업할 수 있어요.</p>
       <div id="google-signin-btn" class="google-btn-wrap"></div>
       <p id="auth-error" class="auth-error hidden"></p>
     </div>
@@ -56,15 +56,15 @@
             <button type="button" id="mode-meeting-btn" class="toggle-pill">🤝 자동 회의</button>
           </div>
           <div id="target-pills" class="turn-pills" role="group" aria-label="1회 질문 대상">
-            <button type="button" class="turn-pill active" data-target="web">🟣 뮤즈(돌쇠2)</button>
-            <button type="button" class="turn-pill pickle-pill" data-target="pickle">🥒 피클(돌쇠1)</button>
+            <button type="button" class="turn-pill pickle-pill active" data-target="pickle">🥒 피클(돌쇠1)</button>
+            <button type="button" class="turn-pill" data-target="web">🟣 뮤즈(돌쇠2)</button>
             <button type="button" class="turn-pill gemini-pill" data-target="gemini">✨ 제미나이(돌쇠3)</button>
             <button type="button" class="turn-pill groq-pill" data-target="groq">⚡ 그록(돌쇠4)</button>
           </div>
           <div id="party-pills" class="turn-pills hidden" role="group" aria-label="회의 참가자">
-            <button type="button" class="turn-pill" data-party="2" title="뮤즈(돌쇠2) · 피클(돌쇠1)">2인</button>
-            <button type="button" class="turn-pill" data-party="3" title="뮤즈(돌쇠2) · 피클(돌쇠1) · 제미나이(돌쇠3)">3인</button>
-            <button type="button" class="turn-pill groq-pill active" data-party="4" title="뮤즈(돌쇠2) · 피클(돌쇠1) · 제미나이(돌쇠3) · 그록(돌쇠4)">4인</button>
+            <button type="button" class="turn-pill" data-party="2" title="피클(돌쇠1) · 뮤즈(돌쇠2)">2인</button>
+            <button type="button" class="turn-pill" data-party="3" title="피클(돌쇠1) · 뮤즈(돌쇠2) · 제미나이(돌쇠3)">3인</button>
+            <button type="button" class="turn-pill groq-pill active" data-party="4" title="피클(돌쇠1) · 뮤즈(돌쇠2) · 제미나이(돌쇠3) · 그록(돌쇠4)">4인</button>
           </div>
           <div id="turn-pills" class="turn-pills hidden">
             <button type="button" class="turn-pill active" data-turns="4">4턴</button>
@@ -90,12 +90,12 @@
         <form id="directive-form" class="directive-form">
           <div class="target-select">
             <label class="target-option">
-              <input type="radio" name="target" value="web" checked />
-              <span>🟣 뮤즈(돌쇠2)</span>
-            </label>
-            <label class="target-option">
               <input type="radio" name="target" value="pickle" />
               <span>🥒 피클(돌쇠1)</span>
+            </label>
+            <label class="target-option">
+              <input type="radio" name="target" value="web" checked />
+              <span>🟣 뮤즈(돌쇠2)</span>
             </label>
             <label class="target-option gemini-option">
               <input type="radio" name="target" value="gemini" />
@@ -123,6 +123,6 @@
     </section>
   </div>
 
-  <script src="app.js"></script>
+  <script src="app.js?v=20261212-3"></script>
 </body>
 </html>

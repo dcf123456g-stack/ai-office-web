@@ -152,8 +152,8 @@
   }
 
   function getSingleTarget() {
-    const stored = sessionStorage.getItem(TARGET_KEY) || "web";
-    return ["web", "pickle", "gemini", "groq"].includes(stored) ? stored : "web";
+    const stored = sessionStorage.getItem(TARGET_KEY) || "pickle";
+    return ["pickle", "web", "gemini", "groq"].includes(stored) ? stored : "pickle";
   }
 
   function getParty() {
@@ -183,9 +183,9 @@
   };
 
   const PARTY_LABELS = {
-    2: "뮤즈(돌쇠2) · 피클(돌쇠1)",
-    3: "뮤즈(돌쇠2) · 피클(돌쇠1) · 제미나이(돌쇠3)",
-    4: "뮤즈(돌쇠2) · 피클(돌쇠1) · 제미나이(돌쇠3) · 그록(돌쇠4)"
+    2: "피클(돌쇠1) · 뮤즈(돌쇠2)",
+    3: "피클(돌쇠1) · 뮤즈(돌쇠2) · 제미나이(돌쇠3)",
+    4: "피클(돌쇠1) · 뮤즈(돌쇠2) · 제미나이(돌쇠3) · 그록(돌쇠4)"
   };
 
   function speakerFor(source) {
