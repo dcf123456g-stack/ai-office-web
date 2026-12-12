@@ -10,6 +10,8 @@
   --pickle-accent: #059669;
   --muse-bg: #ede9fe;
   --muse-accent: #6d28d9;
+  --gemini-bg: #e0f2fe;
+  --gemini-accent: #0284c7;
   --primary: #2563eb;
 }
 
@@ -255,6 +257,11 @@ html, body {
   color: var(--muse-accent);
 }
 
+.avatar.gemini {
+  background: var(--gemini-bg);
+  color: var(--gemini-accent);
+}
+
 .msg-col {
   display: flex;
   flex-direction: column;
@@ -316,6 +323,13 @@ html, body {
   border-top-left-radius: 4px;
 }
 
+.bubble.gemini {
+  background: var(--gemini-bg);
+  color: #075985;
+  border-top-left-radius: 4px;
+  border: 1px solid #bae6fd;
+}
+
 .relay-badge-row {
   display: flex;
   justify-content: center;
@@ -329,6 +343,11 @@ html, body {
   padding: 4px 12px;
   border-radius: 999px;
   text-align: center;
+}
+
+.relay-badge.gemini {
+  color: #075985;
+  background: var(--gemini-bg);
 }
 
 /* Composer */
@@ -374,6 +393,7 @@ html, body {
 
 .turn-pills {
   display: inline-flex;
+  flex-wrap: wrap;
   gap: 4px;
 }
 
@@ -391,6 +411,11 @@ html, body {
   background: var(--primary);
   color: #ffffff;
   border-color: var(--primary);
+}
+
+.gemini-pill.active {
+  background: #0ea5e9;
+  border-color: #0ea5e9;
 }
 
 .mode-guide {
@@ -456,6 +481,7 @@ html, body {
 
 .target-select {
   display: flex;
+  flex-wrap: wrap;
   gap: 10px;
   margin-bottom: 10px;
 }

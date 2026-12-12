@@ -7,6 +7,8 @@
   const EMAIL_KEY = "ai_office_user_email";
   const MODE_KEY = "ai_office_room_mode";
   const TURNS_KEY = "ai_office_meeting_turns";
+  const TARGET_KEY = "ai_office_single_target";
+  const PARTY_KEY = "ai_office_meeting_party";
 
   const authGate = document.getElementById("auth-gate");
   const appShell = document.getElementById("app-shell");
@@ -20,9 +22,12 @@
   const modeSingleBtn = document.getElementById("mode-single-btn");
   const modeMeetingBtn = document.getElementById("mode-meeting-btn");
   const turnPills = document.getElementById("turn-pills");
+  const targetPills = document.getElementById("target-pills");
+  const partyPills = document.getElementById("party-pills");
   const modeGuide = document.getElementById("mode-guide");
   const clearViewBtn = document.getElementById("clear-view-btn");
   const restoreViewBtn = document.getElementById("restore-view-btn");
+  const roomSendBtn = document.getElementById("room-send-btn");
 
   const directiveForm = document.getElementById("directive-form");
   const directiveInput = document.getElementById("directive-input");
@@ -84,24 +89,62 @@
     return [4, 6, 8].includes(parsed) ? parsed : 4;
   }
 
+  function getSingleTarget() {
+    return sessionStorage.getItem(TARGET_KEY) === "gemini" ? "gemini" : "web";
+  }
+
+  function getParty() {
+    return sessionStorage.getItem(PARTY_KEY) === "2" ? 2 : 3;
+  }
+
+  const SPEAKERS = {
+    muse: { who: "muse", label: "메타 뮤즈", avatar: "M" },
+    pickle: { who: "pickle", label: "피클 AI", avatar: "ㄷ" },
+    gemini: { who: "gemini", label: "✨ 제미나이", avatar: "✨" }
+  };
+
+  function speakerFor(source) {
+    if (source === "pickle") return SPEAKERS.pickle;
+    if (source === "gemini") return SPEAKERS.gemini;
+    return SPEAKERS.muse;
+  }
+
+  function meetingParticipants(party) {
+    return party === 3 ? ["agent-room", "pickle", "gemini"] : ["agent-room", "pickle"];
+  }
+
   function applyModeUI() {
     const mode = getMode();
     const turns = getTurns();
+    const party = getParty();
     if (mode === "meeting") {
       modeSingleBtn.classList.remove("active");
       modeMeetingBtn.classList.add("active");
+      targetPills.classList.add("hidden");
+      partyPills.classList.remove("hidden");
       turnPills.classList.remove("hidden");
+      partyPills.querySelectorAll(".turn-pill").forEach((btn) => {
+        btn.classList.toggle("active", parseInt(btn.dataset.party, 10) === party);
+      });
       turnPills.querySelectorAll(".turn-pill").forEach((btn) => {
         btn.classList.toggle("active", parseInt(btn.dataset.turns, 10) === turns);
       });
-      modeGuide.textContent = `자동 회의 모드: 메타 뮤즈 ↔ 피클 AI가 ${turns}턴 동안 이어서 논의해요.`;
-      roomInput.placeholder = `자동 회의 주제 입력 (뮤즈 ↔ 피클 ${turns}턴 진행)...`;
+      const partyLabel = party === 3 ? "메타 뮤즈 · 피클 · 제미나이" : "메타 뮤즈 · 피클";
+      modeGuide.textContent = `자동 회의 모드: ${partyLabel}가 ${turns}턴 동안 이어서 논의해요.`;
+      roomInput.placeholder = `자동 회의 주제 입력 (${party}인 ${turns}턴 진행)...`;
     } else {
       modeSingleBtn.classList.add("active");
       modeMeetingBtn.classList.remove("active");
+      targetPills.classList.remove("hidden");
+      partyPills.classList.add("hidden");
       turnPills.classList.add("hidden");
-      modeGuide.textContent = "1회 질문 모드: 에이전트에게 바로 1회 답변을 받아요.";
-      roomInput.placeholder = "메타 뮤즈에게 1회 질문 보내기...";
+      const target = getSingleTarget();
+      targetPills.querySelectorAll(".turn-pill").forEach((btn) => {
+        btn.classList.toggle("active", btn.dataset.target === target);
+      });
+      const targetLabel = target === "gemini" ? "✨ 제미나이" : "메타 뮤즈";
+      modeGuide.textContent = `1회 질문 모드: ${targetLabel}에게 바로 1회 답변을 받아요.`;
+      roomInput.placeholder = target === "gemini" ? "제미나이에게 1회 질문 보내기..." : "메타 뮤즈에게 1회 질문 보내기...";
     }
   }
 
@@ -157,11 +200,11 @@
       const turnBadge = isMeeting ? `회의 ${it.turn_index}/${it.max_turns}` : "";
 
       if (isMeeting && it.turn_index >= 2) {
-        const targetLabel = it.source === "pickle" ? "피클 AI" : "메타 뮤즈";
+        const targetLabel = speakerFor(it.source).label;
         const badgeRow = document.createElement("div");
         badgeRow.className = "relay-badge-row";
         const badge = document.createElement("span");
-        badge.className = "relay-badge";
+        badge.className = `relay-badge${it.source === "gemini" ? " gemini" : ""}`;
         badge.textContent = `🤝 회의 ${it.turn_index}/${it.max_turns} · ${targetLabel}에게 전달 중`;
         badgeRow.appendChild(badge);
         chatFeed.appendChild(badgeRow);
@@ -179,12 +222,12 @@
       }
 
       if (it.status === "done" && it.reply) {
-        const isPickle = it.source === "pickle";
+        const speaker = speakerFor(it.source);
         chatFeed.appendChild(
           createBubbleRow({
-            who: isPickle ? "pickle" : "muse",
-            label: isPickle ? "피클 AI" : "메타 뮤즈",
-            avatarText: isPickle ? "ㄷ" : "M",
+            who: speaker.who,
+            label: speaker.label,
+            avatarText: speaker.avatar,
             text: it.reply,
             badge: turnBadge
           })
@@ -217,7 +260,7 @@
         card.className = "directive-item";
         const head = document.createElement("div");
         head.className = "directive-item-head";
-        const targetName = it.source === "pickle" ? "🥒 피클 AI" : "🟣 메타 뮤즈";
+        const targetName = it.source === "pickle" ? "🥒 피클 AI" : it.source === "gemini" ? "✨ 제미나이" : "🟣 메타 뮤즈";
         head.innerHTML = `<span>${targetName}</span><span>${it.acked ? "확인됨" : "새 답변"}</span>`;
 
         const q = document.createElement("div");
@@ -315,6 +358,20 @@
     });
   });
 
+  targetPills.querySelectorAll(".turn-pill").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      sessionStorage.setItem(TARGET_KEY, btn.dataset.target);
+      applyModeUI();
+    });
+  });
+
+  partyPills.querySelectorAll(".turn-pill").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      sessionStorage.setItem(PARTY_KEY, btn.dataset.party);
+      applyModeUI();
+    });
+  });
+
   clearViewBtn.addEventListener("click", () => {
     lastFeedItems.forEach((it) => hiddenItemIds.add(it.id));
     restoreViewBtn.classList.remove("hidden");
@@ -335,17 +392,34 @@
     e.preventDefault();
     const message = roomInput.value.trim();
     if (!message) return;
-    const meetingTurns = getMode() === "meeting" ? getTurns() : 1;
+    const mode = getMode();
+    const payload = { message };
+    if (mode === "meeting") {
+      payload.source = "web";
+      payload.meeting_turns = getTurns();
+      payload.participants = meetingParticipants(getParty());
+    } else {
+      payload.source = getSingleTarget();
+      payload.meeting_turns = 1;
+    }
     roomInput.value = "";
-    await apiFetch("/api/muse-chat/send", {
-      method: "POST",
-      body: JSON.stringify({
-        message,
-        source: "web",
-        meeting_turns: meetingTurns
-      })
-    });
-    await syncRoom();
+    const originalLabel = roomSendBtn.textContent;
+    roomSendBtn.disabled = true;
+    if (mode !== "meeting" && payload.source === "gemini") {
+      roomSendBtn.textContent = "응답 중...";
+    }
+    try {
+      await apiFetch("/api/muse-chat/send", {
+        method: "POST",
+        body: JSON.stringify(payload)
+      });
+      await syncRoom();
+    } catch (err) {
+      roomInput.value = message;
+    } finally {
+      roomSendBtn.disabled = false;
+      roomSendBtn.textContent = originalLabel;
+    }
   });
 
   directiveForm.addEventListener("submit", async (e) => {
